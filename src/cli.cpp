@@ -798,6 +798,7 @@ int cli_new_pass_store(Pass_Store &p)
         cout << "Creating a new profile. " << endl;
 
         if (init_new_password(p, password, sizeof(password) - 1) != 0) {
+            crypto_memwipe(password, sizeof(password));
             return -1;
         }
     } else {
@@ -808,6 +809,7 @@ int cli_new_pass_store(Pass_Store &p)
         cout << endl;
 
         if (pw_ret != 0) {
+            crypto_memwipe(password, sizeof(password));
             return -1;
         }
     }
