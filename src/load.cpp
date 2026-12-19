@@ -203,7 +203,8 @@ int save_password_store(Pass_Store &p)
     p.get_password_hash(hash);
 
     if (write_header(fp, hash, salt) != 0) {
-        return 0;
+        fp.close();
+        return -3;
     }
 
     if (p.save(fp) != 0) {
