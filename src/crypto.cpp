@@ -123,6 +123,7 @@ int crypto_decrypt_file(std::ifstream &fp, size_t file_size, unsigned char *plai
 
     if (crypto_secretstream_xchacha20poly1305_init_pull(&state, header, key) != 0) {
         free(buf_cipher);
+        sodium_memzero(&state, sizeof(state));
         return -2;
     }
 
@@ -136,10 +137,12 @@ int crypto_decrypt_file(std::ifstream &fp, size_t file_size, unsigned char *plai
     if (crypto_secretstream_xchacha20poly1305_pull(&state, plaintext, plain_len, &tag,
             buf_cipher, fp.gcount(), NULL, 0) != 0) {
         free(buf_cipher);
+        sodium_memzero(&state, sizeof(state));
         return -2;
     }
 
     free(buf_cipher);
+    sodium_memzero(&state, sizeof(state));
 
     if (tag != crypto_secretstream_xchacha20poly1305_TAG_FINAL) {
         return -3;
@@ -173,6 +176,8 @@ int crypto_encrypt_file(std::ofstream &fp, const unsigned char *plaintext, size_
 
     crypto_secretstream_xchacha20poly1305_push(&state, buf_out, cipher_len, plaintext, plain_len, NULL, 0,
             crypto_secretstream_xchacha20poly1305_TAG_FINAL);
+
+    sodium_memzero(&state, sizeof(state));
 
     if (*cipher_len != plain_len + crypto_secretstream_xchacha20poly1305_ABYTES) {
         free(buf_out);
