@@ -171,11 +171,18 @@ int crypto_encrypt_file(std::ofstream &fp, const unsigned char *plaintext, size_
     crypto_secretstream_xchacha20poly1305_state state;
     unsigned char header[crypto_secretstream_xchacha20poly1305_HEADERBYTES];
 
-    crypto_secretstream_xchacha20poly1305_init_push(&state, header, key);
+    if (crypto_secretstream_xchacha20poly1305_init_push(&state, header, key) != 0) {
+        free(buf_out);
+        return -1;
+    }
+
     fp.write((char *)header, sizeof(header));
 
-    crypto_secretstream_xchacha20poly1305_push(&state, buf_out, cipher_len, plaintext, plain_len, NULL, 0,
-            crypto_secretstream_xchacha20poly1305_TAG_FINAL);
+    if (crypto_secretstream_xchacha20poly1305_push(&state, buf_out, cipher_len, plaintext, plain_len, NULL, 0,
+            crypto_secretstream_xchacha20poly1305_TAG_FINAL) != 0) {
+        free(buf_out);
+        return -1;
+    }
 
     sodium_memzero(&state, sizeof(state));
 
