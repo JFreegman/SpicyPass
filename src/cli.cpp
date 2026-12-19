@@ -89,6 +89,7 @@ static int new_password_prompt(Pass_Store &p, unsigned char *password, size_t ma
         if (pass_length < MIN_MASTER_PASSWORD_SIZE || pass_length > max_length) {
             cout << "Password must be between " << MIN_MASTER_PASSWORD_SIZE  << " and " << (max_length - 1) << " characters long" <<
                  endl;
+            crypto_memwipe((unsigned char *) pass1, sizeof(pass1));
             continue;
         }
 
@@ -201,6 +202,7 @@ static int change_password_prompt(Pass_Store &p)
             continue;
         }
 
+        crypto_memwipe((unsigned char *) old_pass, sizeof(old_pass));
         break;
     }
 
@@ -622,20 +624,24 @@ static int export_entries(Pass_Store &p)
 
     if (pw_ret != 0) {
         cerr << "Invalid password." << endl;
+        crypto_memwipe(password, sizeof(password));
         return -1;
     }
 
     if (!p.validate_password(password, strlen((char *) password))) {
         cout << "Invalid password." << endl;
+        crypto_memwipe(password, sizeof(password));
         return -1;
     }
 
     if (export_pass_store_to_plaintext(p, export_path) != 0) {
         cerr << "Failed to export pass store." << endl;
+        crypto_memwipe(password, sizeof(password));
         return -1;
     }
 
     cout << "Exported pass store entries to plaintext file: " << export_path << endl;
+    crypto_memwipe(password, sizeof(password));
 
     return 0;
 }
