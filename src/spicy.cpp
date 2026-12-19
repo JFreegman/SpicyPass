@@ -404,6 +404,7 @@ int Pass_Store::load(ifstream &fp, size_t length, unsigned char format_version)
     s_unlock();
 
     if (ret != 0) {
+        crypto_memwipe(plaintext, length + 1);
         free(plaintext);
 
         switch (ret) {
