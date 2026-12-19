@@ -657,9 +657,14 @@ static int import_entries(Pass_Store &p)
     char path[PATH_MAX + 2];
     const char *input = fgets(path, sizeof(path), stdin);
 
+    if (input == NULL) {
+        cout << "Invalid input." << endl;
+        return -1;
+    }
+
     size_t path_len = strlen(path);
 
-    if (input == NULL || path_len <= 1) {
+    if (path_len < 1) {
         cout << "Invalid input." << endl;
         return -1;
     }
