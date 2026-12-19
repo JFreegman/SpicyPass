@@ -670,7 +670,10 @@ static int import_entries(Pass_Store &p)
     }
 
     --path_len;
-    path[path_len] = '\0';  // remove newline
+
+    if (path[path_len] == '\n' || path[path_len] == '\r') {
+        path[path_len] = '\0';  // remove newline
+    }
 
     if (file_size(path) == 0) {
         cout << "File " << "`" << path << "`" << " is empty or does not exist." << endl;
