@@ -7,7 +7,7 @@
 
 **SpicyPass** is a light-weight password manager that utilizes state of the art cryptography and minimalist design principles for secure and simple password storage.
 
-[![Spicypass Screenshot](https://i.imgur.com/oOMbYwe.png "Main Window")](https://i.imgur.com/oOMbYwe.png)
+[![Spicypass Screenshot](https://i.imgur.com/RhLEOf7.png "Main Window")](https://i.imgur.com/RhLEOf7.png)
 
 ## Features
 * Both a command-line and graphical interface
