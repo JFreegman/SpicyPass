@@ -211,9 +211,20 @@ public:
      * Return number of entries loaded on success.
      * Return -1 on out of memory error.
      * Return -2 on decryption error.
+     * Return -3 if the pass store failed to load.
      * Return PASS_STORE_LOCKED if pass store is locked.
      */
     int load(ifstream &fp, size_t length, unsigned char format_version);
+
+    /*
+     * Loads the contents of `buf` into the pass store map. Buffer must be file
+     * formatted and null terminated. This function will fail unless all entires
+     * are successfully inserted.
+     *
+     * Returns the number of entries loaded to the store map.
+     * Returns -1 on insertion failure.
+     */
+    int load_buffer(char *buf, unsigned char format_version);
 
     /*
      * Encrypts pass store data and saves result to file pointed to by `fp`.
@@ -312,14 +323,6 @@ private:
      * Returns the number of bytes copied to the buffer.
      */
     size_t copy(char *buf);
-
-    /*
-     * Loads the contents of `buf` into the pass store map. Buffer must be file
-     * formatted and null terminated.
-     *
-     * Returns the number of entries loaded to the store map.
-     */
-    size_t load_buffer(char *buf, unsigned char format_version);
 
     /*
      * Deletes entry for `key` from pass store if it exists.

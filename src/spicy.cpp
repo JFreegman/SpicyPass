@@ -430,10 +430,14 @@ int Pass_Store::load(ifstream &fp, size_t length, unsigned char format_version)
     }
 
     plaintext[plain_length] = 0;
-    const size_t num_entries = load_buffer((char *) plaintext, format_version);
+    const int num_entries = load_buffer((char *) plaintext, format_version);
 
     crypto_memwipe(plaintext, plain_length);
     free(plaintext);
+
+    if (num_entries < 0) {
+        return -3;
+    }
 
     return num_entries;
 }
@@ -598,7 +602,7 @@ size_t Pass_Store::copy(char *buf)
     return pos;
 }
 
-size_t Pass_Store::load_buffer(char *buf, unsigned char format_version)
+int Pass_Store::load_buffer(char *buf, unsigned char format_version)
 {
     const char *delimiter = (format_version == FILE_FORMAT_VERSION_1) ? LEGACY_DELIMITER : DELIMITER;
     size_t count = 0;
@@ -625,7 +629,7 @@ size_t Pass_Store::load_buffer(char *buf, unsigned char format_version)
 
             if (insert(key, pass, note) != 0) {
                 cerr << "Warning: Failed to load entry with key `" << key << "`" << endl;
-                continue;
+                return -1;
             }
 
             ++count;

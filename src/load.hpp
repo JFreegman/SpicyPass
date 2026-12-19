@@ -43,6 +43,7 @@ const string get_store_path(const string &filename, bool temp, bool custom_path)
  * Return -2 if password is invalid.
  * Return -3 on crypto related error.
  * Return -4 on bad file format.
+ * Return -5 on unspecified error related to loading the pass store.
  */
 int load_password_store(Pass_Store &p, const unsigned char *password, size_t length);
 

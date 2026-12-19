@@ -368,7 +368,8 @@ int load_password_store(Pass_Store &p, const unsigned char *password, size_t len
 
         if (num_entries < 0) {
             fp.close();
-            return -3;
+            cerr << "Failed to load pass store" << endl;
+            return -5;
         }
     }
 
