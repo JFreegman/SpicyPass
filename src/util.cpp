@@ -207,22 +207,35 @@ static bool read_field(std::ifstream &fp, std::string &field)
     size_t field_len = 0;
 
     try {
-        field_len = std::stoul(len_str);
-    } catch (std::exception &e) {
+        size_t pos;
+        unsigned long long len = std::stoull(len_str, &pos);
+
+        if (pos != len_str.length()) {
+            return false;
+        }
+
+        if (len > MAX_FIELD_SIZE) {
+            std::cerr << "Field exceeded maximum size." << std::endl;
+            return false;
+        }
+
+        field_len = static_cast<size_t>(len);
+    } catch (const std::exception &e) {
         std::cerr << "Failed to convert string to integer: " << len_str << std::endl;
         return false;
     }
 
-    field.resize(field_len);
-
-    if (field_len > field.max_size()) {
+    try {
+        field.resize(field_len);
+    } catch (const std::exception &e) {
+        std::cerr << "Failed to resize field with exception: " << e.what() << '\n' << std::endl;
         return false;
     }
 
     fp.read(field.data(), field_len);
 
     if (!fp) {
-        std::cerr << "read_field failed on field: " << field << " (len: " << field_len << ")" << std::endl;
+        std::cerr << "read_field() failed." << std::endl;
         return false;
     }
 

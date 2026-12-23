@@ -17,6 +17,9 @@
 
 #define UNUSED_VAR(x) ((void) x)
 
+// Maximum size in bytes of a pass store field
+#define MAX_FIELD_SIZE (1024 * 1024 * 2)  // 2 MiB
+
 /*
  * Returns true if `s` contains `c`.
  */

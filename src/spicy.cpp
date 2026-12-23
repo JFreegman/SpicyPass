@@ -200,6 +200,11 @@ int Pass_Store::insert(const string &key, const string &value, const string &not
         return 0;
     }
 
+    if (key.size() > MAX_FIELD_SIZE || note.size() > MAX_FIELD_SIZE) {
+        cerr << "Insert failed: Field exceeds maximum size of " << MAX_FIELD_SIZE << endl;
+        return -1;
+    }
+
     struct Password *pass = (struct Password *) calloc(1, sizeof(struct Password));
 
     if (pass == NULL) {
