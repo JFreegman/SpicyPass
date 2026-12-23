@@ -203,16 +203,32 @@ int save_password_store(Pass_Store &p)
     p.get_password_hash(hash);
 
     if (write_header(fp, hash, salt) != 0) {
+        cerr << "Error saving file in write_header()." << endl;
         fp.close();
         return -3;
     }
 
-    if (p.save(fp) != 0) {
+    const int save_ret = p.save(fp);
+
+    if (save_ret != 0) {
+        cerr << "save() failed with error: " << to_string(save_ret) << endl;
+        fp.close();
+        return -2;
+    }
+
+    if (!fp.good()) {
+        cerr << "Failed to save file: Filestream error." << endl;
         fp.close();
         return -2;
     }
 
     fp.close();
+
+    if (fp.fail()) {
+        cerr << "Failed to save file: Filestream error." << endl;
+        fp.close();
+        return -2;
+    }
 
     string temp_path = get_store_path(p.get_save_file(), true, p.using_custom_profile());
     string real_path = get_store_path(p.get_save_file(), false, p.using_custom_profile());
