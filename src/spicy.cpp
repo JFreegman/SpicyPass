@@ -108,18 +108,18 @@ void Pass_Store::disable_lock(void)
     s_unlock();
 }
 
-void Pass_Store::poll_idle(void)
+bool Pass_Store::poll_idle(void)
 {
     s_lock();
 
     if (idle_timeout == 0 || idle_lock) {
         s_unlock();
-        return;
+        return false;
     }
 
     if (!timed_out(last_active, idle_timeout)) {
         s_unlock();
-        return;
+        return false;
     }
 
     idle_lock = true;
@@ -132,6 +132,8 @@ void Pass_Store::poll_idle(void)
     }
 
     clear();
+
+    return true;
 }
 
 void Pass_Store::set_idle_timeout(int timeout)
@@ -910,20 +912,18 @@ int main(int argc, char **argv)
         }
     }
 
-    thread t(store_lock_loop, ref(p));
-
     if (p.get_gui_status()) {
 #ifdef GUI_SUPPORT
         gtk_init(&argc, &argv);
         ui.run(p);
+        p.signal_shutdown();
 #endif
     } else {
+        thread t(store_lock_loop, ref(p));  // GUI handles its own lock polling thread
         run_cli(p);
+        p.signal_shutdown();
+        t.join();
     }
-
-    p.signal_shutdown();
-
-    t.join();
 
     if (!delete_file_lock(p)) {
         cerr << "Failed to delete file lock" << endl;

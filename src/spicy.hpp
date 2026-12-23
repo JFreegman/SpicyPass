@@ -113,8 +113,10 @@ public:
     /*
      * Polls the `last_active` timer. Upon timeout `idle_lock` is enabled and
      * all pass store functionality is disabled until `disable_lock()` is called.
+     *
+     * Returns True when the lock is activated.
      */
-    void poll_idle(void);
+    bool poll_idle(void);
 
     /*
      * Sets the idle lock timeout. If `timeout` is 0 the idle lock will be disabled.

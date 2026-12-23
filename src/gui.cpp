@@ -103,8 +103,6 @@ static int load_pass_store_entries(Pass_Store &p, struct List_Store &ls)
 
 static int password_prompt(struct Callback_Data *cb_data)
 {
-    gtk_list_store_clear(cb_data->ls->store);
-
     GtkBuilder *builder = gtk_builder_new_from_file(GLADE_FILE_PATH);
     GtkWidget *pwWindow = GTK_WIDGET(gtk_builder_get_object(builder, "pwWindow"));
     GtkEntry *pwEntry = GTK_ENTRY(gtk_builder_get_object(builder, "pwEntry"));
@@ -257,7 +255,8 @@ static gboolean on_key_escape_ignore(GtkWidget *widget, GdkEventKey *event, gpoi
 }
 
 /*
- * Resets idle timer whenever a key is pressed.
+ * Resets idle timer whenever a key is pressed
+ * If lock is already initiated, prompts for master password.
  */
 static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer data)
 {
@@ -272,7 +271,11 @@ static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer dat
 
     Pass_Store *p = cb_data->p;
 
-    p->check_lock();
+    if (p->check_lock()) {
+        if (password_prompt(cb_data) != 0) {
+            cerr << "Failed to prompt unlock dialog" << endl;
+        }
+    }
 
     return FALSE;
 }
@@ -1566,6 +1569,32 @@ static gboolean on_delete_event(GtkWidget *widget, GdkEventKey *event, gpointer 
     return TRUE;
 }
 
+static gboolean on_gui_idle_lock(struct Callback_Data *cb_data)
+{
+    if (cb_data->window) {
+        gtk_widget_destroy(cb_data->window);
+    }
+
+    gtk_list_store_clear(cb_data->ls->store);
+
+    return TRUE;
+}
+
+static gboolean gui_idle_lock_poll(gpointer data)
+{
+    struct Callback_Data *cb_data = (struct Callback_Data *) data;
+
+    if (!cb_data) {
+        return TRUE;
+    }
+
+    if (cb_data->p->poll_idle()) {
+        on_gui_idle_lock(cb_data);
+    }
+
+    return TRUE;
+}
+
 /***
  *** GUI class methods
  ***/
@@ -1577,6 +1606,7 @@ void GUI::init_window(GtkBuilder *builder, struct Callback_Data *cb_data)
 
     g_signal_connect(main_window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     g_signal_connect(main_window, "key-press-event", G_CALLBACK(on_special_key_press), cb_data);
+    g_signal_connect(main_window, "key-press-event", G_CALLBACK(on_key_press), cb_data);
     g_signal_connect(main_window, "delete-event", G_CALLBACK(on_delete_event), cb_data);
 
     GtkMenuItem *menuExit = GTK_MENU_ITEM(gtk_builder_get_object(builder, "menuExit"));
@@ -1712,6 +1742,8 @@ void GUI::run(Pass_Store &p)
         snprintf(msg, sizeof(msg), "%s", err_msg.c_str());
         dialog_box(cb_data->app, msg, GTK_MESSAGE_ERROR, cb_data->window);
     }
+
+    g_timeout_add(200, gui_idle_lock_poll, cb_data);
 
     gtk_main();
 }
