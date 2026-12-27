@@ -494,12 +494,16 @@ int Pass_Store::_export(ofstream &fp)
         return PASS_STORE_LOCKED;
     }
 
+    s_lock();
+
     for (const auto &[key, value] : store) {
         write_field(fp, key);
         write_field(fp, value->password[0] ? value->password : "");
         write_field(fp, value->note_size ? value->note : "");
         fp << endl;
     }
+
+    s_unlock();
 
     return 0;
 }
